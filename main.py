@@ -5,7 +5,7 @@ FILE: main.py — Entry Point & Controller Utama Aplikasi GUI Tkinter PO ADHIRAJ
 import json  # Mengimpor modul json untuk menyimpan dan membaca data akun pengguna
 import os  # Mengimpor modul os untuk pengecekan dan pembentukan path file
 import tkinter as tk  # Mengimpor library GUI Tkinter
-from tkinter import ttk  # Mengimpor modul tema modern ttk
+from tkinter import ttk, messagebox  # [DIUBAH] Mengimpor modul tema modern ttk dan dialog konfirmasi messagebox
 from models import UserAkun  # Mengimpor class model UserAkun
 from structures import QueuePemesanan, StackRiwayat  # Mengimpor struktur data Queue dan Stack
 from components import AssetManager  # Mengimpor pengelola aset gambar
@@ -110,8 +110,7 @@ class AplikasiPOBus(tk.Tk):  # Class utama aplikasi mewarisi jendela induk tk.Tk
         except (OSError, KeyError, json.JSONDecodeError):  # Jika file rusak atau gagal dibaca
             return []  # Kembalikan list kosong dengan aman
 
-    def tambah_dan_simpan_akun(self, akun_baru: UserAkun):  # Menambahkan akun baru ke memori dan menyimpannya ke JSON
-        self.daftar_akun.append(akun_baru)  # Menambahkan objek UserAkun baru ke list daftar_akun
+    def simpan_semua_akun(self):  # Menyimpan seluruh perubahan daftar_akun ke file JSON
         data_simpan = [  # Mengubah seluruh objek UserAkun menjadi dictionary agar dapat ditulis ke JSON
             {  # Dictionary satu akun
                 "username": a.username, "nama_lengkap": a.nama_lengkap,  # Username dan nama lengkap
@@ -122,11 +121,19 @@ class AplikasiPOBus(tk.Tk):  # Class utama aplikasi mewarisi jendela induk tk.Tk
         with open(self.file_akun, "w", encoding="utf-8") as f:  # Membuka file akun_users.json dalam mode tulis
             json.dump(data_simpan, f, indent=2)  # Menulis data JSON dengan indentasi rapi 2 spasi
 
+    def tambah_dan_simpan_akun(self, akun_baru: UserAkun):  # Menambahkan akun baru lalu menyimpannya ke JSON
+        self.daftar_akun.append(akun_baru)  # Menambahkan objek UserAkun baru ke list daftar_akun
+        self.simpan_semua_akun()  # Memanggil simpan_semua_akun() agar tersimpan ke file JSON
+
     def tampilkan_halaman(self, nama_halaman: str):  # Mengangkat halaman (Frame) yang diminta ke lapisan paling depan
         page = self.pages[nama_halaman]  # Mengambil instance halaman tujuan dari dictionary self.pages
         if hasattr(page, "on_show"):  # Mengecek apakah halaman memiliki method lifecycle on_show()
             page.on_show()  # Jalankan on_show() untuk memperbarui data dan tampilan halaman sebelum muncul
         page.tkraise()  # Mengangkat halaman tujuan ke tumpukan paling atas agar terlihat di layar
+
+    def keluar_aplikasi(self):  # [DITAMBAHKAN] Menampilkan konfirmasi dan menutup aplikasi dengan aman
+        if messagebox.askyesno("Konfirmasi Keluar", "Apakah Anda yakin ingin keluar dari aplikasi PO ADHIRAJASA?"):  # Konfirmasi keluar
+            self.destroy()  # Menutup jendela utama aplikasi
 
 
 if __name__ == "__main__":  # Titik awal eksekusi program saat file main.py dijalankan langsung

@@ -360,9 +360,9 @@ class AssetManager:  # Kelas pengelola pemuatan, pencarian fleksibel, penskalaan
                 return full_path  # Kembalikan path file yang cocok
 
         prefix_umum = {"icon", "logo", "badge", "img", "aset", "asset"}  # Daftar awalan umum yang diabaikan saat pencocokan kata kunci
-        token_target = [t for t in re.split(r"[_\-\s]+", target_stem) if t and t not in prefix_umum]  # Ekstrak kata kunci inti (misal 'air', 'makan')
+        token_target = [t for t in re.split(r"[_\-\s]+", target_stem) if t and t not in prefix_umum]  # Ekstrak kata kunci inti
         if token_target:  # Jika terdapat kata kunci inti pada nama file target
-            for _, stem, full_path in self._file_index:  # Tahap 3: Pencocokan kata kunci (misal 'icon_air.png' -> 'icon_air_minum.png')
+            for _, stem, full_path in self._file_index:  # Tahap 3: Pencocokan kata kunci fleksibel
                 token_file = set(re.split(r"[_\-\s]+", stem))  # Memecah nama file di folder assets menjadi himpunan token kata
                 if all(tok in token_file for tok in token_target):  # Mengecek apakah seluruh kata kunci target ada di nama file tersebut
                     return full_path  # Kembalikan path file aset yang paling relevan
@@ -557,7 +557,7 @@ class QRCodeCanvas(tk.Canvas):  # Komponen Canvas untuk menggambar matriks Kode 
             self.create_rectangle(x1 + 2 * cell, y1 + 2 * cell, x2 - 2 * cell, y2 - 2 * cell, fill="#0f172a", outline="")  # Inti hitam 3x3
 
 
-class BottomNavBar(tk.Frame):  # Bilah navigasi bawah simetris dengan 3 menu utama
+class BottomNavBar(tk.Frame):  # Bilah navigasi bawah simetris dengan 3 menu utama dan tombol Exit di pojok kanan bawah
     def __init__(self, parent, controller, **kwargs):  # Konstruktor BottomNavBar
         super().__init__(parent, bg="#0f172a", **kwargs)  # Memanggil konstruktor tk.Frame
         self.controller = controller  # Menyimpan referensi ke controller utama AplikasiPOBus
@@ -568,9 +568,9 @@ class BottomNavBar(tk.Frame):  # Bilah navigasi bawah simetris dengan 3 menu uta
 
         bar = tk.Frame(self, bg="#0f172a", pady=8, padx=18)  # Container utama isi tombol navigasi
         bar.pack(fill="x")  # Memenuhi lebar bawah layar
-        bar.columnconfigure(0, weight=1)  # Kolom kiri diberi bobot elastis agar mendorong ke tengah
+        bar.columnconfigure(0, weight=1, uniform="side")  # [DIUBAH] Kolom kiri seimbang dengan kolom kanan agar Beranda tetap di tengah
         bar.columnconfigure(1, weight=0)  # Kolom tengah tetap presisi di pusat layar
-        bar.columnconfigure(2, weight=1)  # Kolom kanan diberi bobot elastis agar simetris
+        bar.columnconfigure(2, weight=1, uniform="side")  # [DIUBAH] Kolom kanan menampung tombol Akun (kiri) dan Exit (pojok kanan)
 
         img_tiket = assets.get("icon_tiket.png", max_w=20, max_h=20)  # Memuat ikon menu Tiket Saya
         img_beranda = assets.get("icon_beranda.png", max_w=20, max_h=20)  # Memuat ikon menu Beranda
@@ -600,11 +600,25 @@ class BottomNavBar(tk.Frame):  # Bilah navigasi bawah simetris dengan 3 menu uta
         )  # Menutup pembuatan btn_akun
         self.btn_akun.grid(row=0, column=2, sticky="w", padx=8)  # Menempel di sisi kiri kolom 2 (sebelah kanan Beranda)
 
-        for btn, key in [  # Memasang efek hover dinamis pada ketiga tombol navigasi
+        self.btn_exit = tk.Button(  # [DITAMBAHKAN] Tombol keluar aplikasi di pojok kanan bawah
+            bar, text="✕ Exit", font=("Segoe UI", 9, "bold"), bg="#dc2626", fg="#ffffff",  # Tampilan tombol merah keluar
+            activebackground="#b91c1c", activeforeground="#ffffff", relief="flat", padx=14, pady=6, cursor="hand2",  # Gaya datar
+            command=self._aksi_exit,  # Memanggil method _aksi_exit saat diklik
+        )  # Menutup pembuatan btn_exit
+        self.btn_exit.grid(row=0, column=2, sticky="e")  # Menempatkan tombol Exit tepat di pojok kanan bawah
+        pasang_efek_hover(self.btn_exit, "#dc2626", "#b91c1c")  # Memasang efek hover merah gelap pada tombol Exit
+
+        for btn, key in [  # Memasang efek hover dinamis pada ketiga tombol navigasi utama
             (self.btn_tiket_saya, "my_tickets"), (self.btn_beranda, "booking"), (self.btn_akun, "account"),  # Pasangan tombol dan kunci tab
         ]:  # Menutup daftar tombol
             btn.bind("<Enter>", lambda e, b=btn, k=key: b.config(bg="#1d4ed8" if self.active_tab == k else "#334155"))  # Warna saat hover
             btn.bind("<Leave>", lambda e, b=btn, k=key: b.config(bg="#2563eb" if self.active_tab == k else "#1e293b"))  # Warna saat lepas hover
+
+    def _aksi_exit(self):  # [DITAMBAHKAN] Menjalankan prosedur keluar aplikasi dengan aman
+        if hasattr(self.controller, "keluar_aplikasi"):  # Mengecek apakah method keluar_aplikasi tersedia di main.py
+            self.controller.keluar_aplikasi()  # Panggil dialog konfirmasi keluar dari controller utama
+        else:  # Cadangan jika dipanggil langsung tanpa method keluar_aplikasi
+            self.controller.destroy()  # Langsung menutup jendela aplikasi
 
     def perbarui_status_akun(self, active_tab: str = ""):  # Memperbarui label nama akun dan warna sorotan tab aktif
         self.active_tab = active_tab  # Menyimpan nama tab aktif saat ini

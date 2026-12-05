@@ -10,7 +10,7 @@ from components import BottomNavBar, RoundedCard, pasang_efek_hover  # Mengimpor
 
 def _buat_input_modern(parent, show_char: str = "") -> tk.Entry:  # Fungsi pembantu membuat kotak input dengan sorotan fokus biru
     box = tk.Frame(parent, bg="#f8fafc", highlightbackground="#cbd5e1", highlightthickness=1, padx=8, pady=4)  # Bingkai luar kotak input
-    box.pack(fill="x", pady=(2, 8))  # Memenuhi lebar form
+    box.pack(fill="x", pady=(2, 7))  # Memenuhi lebar form
     ent = tk.Entry(box, font=("Segoe UI", 10), bg="#f8fafc", fg="#0f172a", relief="flat", show=show_char)  # Widget input teks tanpa garis bawaan
     ent.pack(fill="x")  # Memenuhi lebar bingkai luar
     ent.bind("<FocusIn>", lambda e: box.config(highlightbackground="#2563eb", highlightthickness=2))  # Nyalakan bingkai biru saat diklik
@@ -91,7 +91,7 @@ class WelcomePage(tk.Frame):  # Halaman Selamat Datang saat aplikasi pertama kal
         self.navbar.perbarui_status_akun(active_tab="")  # Memperbarui status nama akun pada navbar
 
 
-class AccountPage(tk.Frame):  # Halaman Manajemen Akun (Login, Daftar Baru, & Profil Pengguna)
+class AccountPage(tk.Frame):  # Halaman Manajemen Akun (Login, Daftar Baru, Profil, & Edit Profil)
     def __init__(self, parent, controller):  # Konstruktor AccountPage
         super().__init__(parent, bg="#eef2f6")  # Memanggil konstruktor Frame dengan latar abu terang
         self.controller = controller  # Menyimpan referensi ke controller utama
@@ -108,7 +108,7 @@ class AccountPage(tk.Frame):  # Halaman Manajemen Akun (Login, Daftar Baru, & Pr
         self.navbar = BottomNavBar(self, controller)  # Bilah navigasi bawah
         self.navbar.pack(side="bottom", fill="x")  # Menempel di bawah layar
 
-        self.container = tk.Frame(self, bg="#eef2f6")  # Wadah dinamis untuk profil atau form login/daftar
+        self.container = tk.Frame(self, bg="#eef2f6")  # Wadah dinamis untuk profil, edit profil, atau form login/daftar
         self.container.pack(fill="both", expand=True)  # Memenuhi area tengah layar
 
     def on_show(self):  # Hook yang dipanggil setiap kali tab Akun dibuka
@@ -121,11 +121,11 @@ class AccountPage(tk.Frame):  # Halaman Manajemen Akun (Login, Daftar Baru, & Pr
         else:  # Jika pengguna belum login
             self._bangun_form_login_daftar()  # Tampilkan tab form Login dan Daftar
 
-    def _bangun_tampilan_profil(self):  # Membangun kartu informasi profil pengguna yang sedang login
+    def _bangun_tampilan_profil(self):  # Membangun kartu informasi profil dengan tombol Edit Profil
         user = self.controller.current_user  # Mengambil objek UserAkun yang sedang aktif
         card = RoundedCard(  # Kartu putih membulat di tengah layar
             self.container, bg_outer="#eef2f6", bg_card="#ffffff", border_color="#e2e8f0",  # Warna kartu putih
-            shadow_color="#dbe3ed", accent_color="#2563eb", radius=16, padx=30, pady=24, width=460,  # Dimensi kartu profil
+            shadow_color="#dbe3ed", accent_color="#2563eb", radius=16, padx=30, pady=22, width=460,  # Dimensi kartu profil
         )  # Menutup pembuatan card
         card.place(relx=0.5, rely=0.5, anchor="center")  # Memusatkan kartu di tengah layar
 
@@ -136,7 +136,7 @@ class AccountPage(tk.Frame):  # Halaman Manajemen Akun (Login, Daftar Baru, & Pr
         tk.Label(card.inner, text="Profil Akun Aktif", font=("Segoe UI", 15, "bold"), bg="#ffffff", fg="#0f172a").pack(pady=(0, 12))  # Judul kartu
 
         info_panel = tk.Frame(card.inner, bg="#f8fafc", padx=16, pady=12, highlightbackground="#e2e8f0", highlightthickness=1)  # Kotak detail data diri
-        info_panel.pack(fill="x", pady=(0, 18))  # Menampilkan panel detail
+        info_panel.pack(fill="x", pady=(0, 14))  # Menampilkan panel detail
 
         detail = (  # Menyusun teks biodata pengguna
             f"Nama Lengkap : {user.nama_lengkap}\n"  # Baris nama lengkap
@@ -146,22 +146,140 @@ class AccountPage(tk.Frame):  # Halaman Manajemen Akun (Login, Daftar Baru, & Pr
         )  # Menutup string detail
         tk.Label(info_panel, text=detail, font=("Consolas", 10), bg="#f8fafc", fg="#1e293b", justify="left").pack(anchor="w")  # Tampilkan biodata
 
-        btn_row = tk.Frame(card.inner, bg="#ffffff")  # Baris tombol aksi profil
-        btn_row.pack()  # Menampilkan baris tombol
+        btn_row_top = tk.Frame(card.inner, bg="#ffffff")  # Baris tombol atas untuk Edit Profil dan Lanjut Pesan
+        btn_row_top.pack(fill="x", pady=(0, 8))  # Memenuhi lebar kartu
+
+        btn_edit = tk.Button(  # Tombol membuka mode ubah nama lengkap, username, nomor HP, dan password
+            btn_row_top, text="✎ Edit Profil", font=("Segoe UI", 10, "bold"), bg="#f59e0b", fg="#0f172a",  # Tampilan tombol kuning emas
+            activebackground="#d97706", relief="flat", padx=16, pady=8, cursor="hand2", command=self._bangun_form_edit_profil,  # Buka form edit
+        )  # Menutup pembuatan btn_edit
+        btn_edit.pack(side="left", fill="x", expand=True, padx=(0, 6))  # Tempatkan di kiri baris atas
+        pasang_efek_hover(btn_edit, "#f59e0b", "#d97706")  # Pasang efek hover
 
         btn_pesan = tk.Button(  # Tombol pintasan menuju halaman pemesanan
-            btn_row, text="Lanjut Pesan Tiket  ➔", font=("Segoe UI", 10, "bold"), bg="#2563eb", fg="white",  # Tampilan tombol
-            relief="flat", padx=18, pady=8, cursor="hand2", command=lambda: self.controller.tampilkan_halaman("booking"),  # Pindah ke Beranda
+            btn_row_top, text="Lanjut Pesan Tiket  ➔", font=("Segoe UI", 10, "bold"), bg="#2563eb", fg="white",  # Tampilan tombol biru
+            relief="flat", padx=16, pady=8, cursor="hand2", command=lambda: self.controller.tampilkan_halaman("booking"),  # Pindah ke Beranda
         )  # Menutup pembuatan btn_pesan
-        btn_pesan.pack(side="left", padx=6)  # Tempatkan di kiri
+        btn_pesan.pack(side="left", fill="x", expand=True, padx=(6, 0))  # Tempatkan di kanan baris atas
         pasang_efek_hover(btn_pesan, "#2563eb", "#1d4ed8")  # Pasang efek hover
 
         btn_out = tk.Button(  # Tombol keluar dari akun (Logout)
-            btn_row, text="Keluar (Logout)", font=("Segoe UI", 10, "bold"), bg="#dc2626", fg="white",  # Warna merah tombol logout
-            relief="flat", padx=18, pady=8, cursor="hand2", command=self._proses_logout,  # Panggil _proses_logout saat diklik
+            card.inner, text="Keluar (Logout)", font=("Segoe UI", 10, "bold"), bg="#dc2626", fg="white",  # Warna merah tombol logout
+            relief="flat", pady=8, cursor="hand2", command=self._proses_logout,  # Panggil _proses_logout saat diklik
         )  # Menutup pembuatan btn_out
-        btn_out.pack(side="left", padx=6)  # Tempatkan di kanan
+        btn_out.pack(fill="x")  # Memenuhi lebar bawah kartu profil
         pasang_efek_hover(btn_out, "#dc2626", "#b91c1c")  # Pasang efek hover
+
+    def _bangun_form_edit_profil(self):  # Menampilkan form untuk mengubah Nama Lengkap, Username, Nomor HP, dan Password
+        for widget in self.container.winfo_children():  # Menghapus tampilan kartu profil sebelum menampilkan form edit
+            widget.destroy()  # Menghancurkan widget lama
+
+        user = self.controller.current_user  # Mengambil objek UserAkun yang sedang aktif
+        card = RoundedCard(  # Kartu putih beraksen emas untuk mode edit profil
+            self.container, bg_outer="#eef2f6", bg_card="#ffffff", border_color="#e2e8f0",  # Warna kartu putih
+            shadow_color="#dbe3ed", accent_color="#f59e0b", radius=16, padx=28, pady=16, width=470,  # Dimensi kartu edit
+        )  # Menutup pembuatan card
+        card.place(relx=0.5, rely=0.5, anchor="center")  # Memusatkan kartu di tengah layar
+
+        tk.Label(card.inner, text="Edit Profil & Kata Sandi", font=("Segoe UI", 14, "bold"), bg="#ffffff", fg="#0f172a").pack(pady=(0, 2))  # Judul form edit
+        tk.Label(  # Subjudul keterangan kolom yang dapat diubah
+            card.inner, text="Perbarui biodata akun Anda (kosongkan kolom kata sandi jika tidak diubah).",  # Teks keterangan
+            font=("Segoe UI", 8), bg="#ffffff", fg="#64748b",  # Gaya teks abu lembut
+        ).pack(pady=(0, 8))  # Menampilkan subjudul
+
+        tk.Label(card.inner, text="Nama Lengkap", font=("Segoe UI", 8, "bold"), fg="#334155", bg="#ffffff").pack(anchor="w")  # Label nama lengkap
+        self.ent_edit_nama = _buat_input_modern(card.inner)  # Membuat kotak input nama lengkap
+        self.ent_edit_nama.insert(0, user.nama_lengkap)  # Mengisi nilai awal dengan nama lengkap saat ini
+
+        tk.Label(card.inner, text="Username", font=("Segoe UI", 8, "bold"), fg="#334155", bg="#ffffff").pack(anchor="w")  # Label username
+        self.ent_edit_user = _buat_input_modern(card.inner)  # Membuat kotak input username
+        self.ent_edit_user.insert(0, user.username)  # Mengisi nilai awal dengan username saat ini
+
+        tk.Label(card.inner, text="Nomor HP / WhatsApp", font=("Segoe UI", 8, "bold"), fg="#334155", bg="#ffffff").pack(anchor="w")  # Label nomor HP
+        self.ent_edit_hp = _buat_input_modern(card.inner)  # Membuat kotak input nomor HP
+        self.ent_edit_hp.insert(0, user.no_hp)  # Mengisi nilai awal dengan nomor HP saat ini
+
+        tk.Frame(card.inner, bg="#e2e8f0", height=1).pack(fill="x", pady=(2, 6))  # [DITAMBAHKAN] Garis tipis pemisah bagian ubah password
+
+        tk.Label(  # [DITAMBAHKAN] Label input kata sandi lama untuk verifikasi keamanan
+            card.inner, text="Kata Sandi Lama (Isi jika ingin mengubah kata sandi)", font=("Segoe UI", 8, "bold"), fg="#334155", bg="#ffffff",  # Teks label password lama
+        ).pack(anchor="w")  # [DITAMBAHKAN] Menampilkan label kata sandi lama
+        self.ent_edit_pass_lama = _buat_input_modern(card.inner, show_char="*")  # [DITAMBAHKAN] Kotak input password lama bertanda bintang
+
+        tk.Label(  # [DITAMBAHKAN] Label input kata sandi baru pengganti
+            card.inner, text="Kata Sandi Baru", font=("Segoe UI", 8, "bold"), fg="#334155", bg="#ffffff",  # Teks label password baru
+        ).pack(anchor="w")  # [DITAMBAHKAN] Menampilkan label kata sandi baru
+        self.ent_edit_pass_baru = _buat_input_modern(card.inner, show_char="*")  # [DITAMBAHKAN] Kotak input password baru bertanda bintang
+
+        email_box = tk.Frame(card.inner, bg="#f8fafc", padx=10, pady=5, highlightbackground="#e2e8f0", highlightthickness=1)  # Info email tetap
+        email_box.pack(fill="x", pady=(2, 10))  # Memenuhi lebar form
+        tk.Label(  # Label penjelas bahwa email bersifat tetap sebagai identitas akun
+            email_box, text=f"Email Terdaftar : {user.email} (tetap)", font=("Segoe UI", 8), bg="#f8fafc", fg="#64748b",  # Teks info email
+        ).pack(anchor="w")  # Rata kiri
+
+        btn_row = tk.Frame(card.inner, bg="#ffffff")  # Baris tombol Simpan Perubahan dan Batal
+        btn_row.pack(fill="x")  # Memenuhi lebar kartu
+
+        btn_simpan = tk.Button(  # Tombol menyimpan perubahan profil ke objek & file JSON
+            btn_row, text="Simpan Perubahan", font=("Segoe UI", 10, "bold"), bg="#16a34a", fg="white",  # Tombol hijau
+            relief="flat", padx=16, pady=8, cursor="hand2", command=self._simpan_edit_profil,  # Jalankan _simpan_edit_profil
+        )  # Menutup pembuatan btn_simpan
+        btn_simpan.pack(side="left", fill="x", expand=True, padx=(0, 6))  # Tempatkan di kiri
+        pasang_efek_hover(btn_simpan, "#16a34a", "#15803d")  # Pasang efek hover
+
+        btn_batal = tk.Button(  # Tombol membatalkan pengeditan dan kembali ke kartu profil
+            btn_row, text="Batal", font=("Segoe UI", 10, "bold"), bg="#e2e8f0", fg="#334155",  # Tombol abu-abu
+            relief="flat", padx=16, pady=8, cursor="hand2", command=self.on_show,  # Kembali ke tampilan profil tanpa menyimpan
+        )  # Menutup pembuatan btn_batal
+        btn_batal.pack(side="left", fill="x", expand=True, padx=(6, 0))  # Tempatkan di kanan
+        pasang_efek_hover(btn_batal, "#e2e8f0", "#cbd5e1")  # Pasang efek hover
+
+    def _simpan_edit_profil(self):  # Memvalidasi dan menyimpan perubahan Nama Lengkap, Username, Nomor HP, dan Password
+        user = self.controller.current_user  # Mengambil objek UserAkun aktif
+        nama_baru = self.ent_edit_nama.get().strip()  # Mengambil input nama lengkap baru
+        username_baru = self.ent_edit_user.get().strip()  # Mengambil input username baru
+        hp_baru = self.ent_edit_hp.get().strip()  # Mengambil input nomor HP baru
+        pass_lama = self.ent_edit_pass_lama.get().strip()  # [DITAMBAHKAN] Mengambil input kata sandi lama
+        pass_baru = self.ent_edit_pass_baru.get().strip()  # [DITAMBAHKAN] Mengambil input kata sandi baru
+
+        if not all([nama_baru, username_baru, hp_baru]):  # Memastikan ketiga kolom wajib diisi dan tidak kosong
+            messagebox.showwarning("Data Belum Lengkap", "Nama lengkap, username, dan nomor HP tidak boleh kosong.")  # Pesan peringatan
+            return  # Hentikan penyimpanan
+
+        if pass_lama or pass_baru:  # [DITAMBAHKAN] Mengecek apakah pengguna mengisi kolom perubahan kata sandi
+            if not pass_lama:  # [DITAMBAHKAN] Validasi jika password baru diisi tetapi password lama kosong
+                messagebox.showwarning("Kata Sandi Lama Kosong", "Masukkan kata sandi lama Anda untuk mengganti kata sandi.")  # [DITAMBAHKAN] Peringatan
+                return  # [DITAMBAHKAN] Hentikan penyimpanan
+            if not pass_baru:  # [DITAMBAHKAN] Validasi jika password lama diisi tetapi password baru kosong
+                messagebox.showwarning("Kata Sandi Baru Kosong", "Masukkan kata sandi baru yang diinginkan.")  # [DITAMBAHKAN] Peringatan
+                return  # [DITAMBAHKAN] Hentikan penyimpanan
+            if pass_lama != user.password:  # [DITAMBAHKAN] Mencocokkan input password lama dengan password akun saat ini
+                messagebox.showerror("Kata Sandi Salah", "Kata sandi lama yang Anda masukkan tidak cocok.")  # [DITAMBAHKAN] Pesan error
+                return  # [DITAMBAHKAN] Hentikan penyimpanan
+
+        for akun in self.controller.daftar_akun:  # Perulangan mengecek agar username baru tidak dipakai akun lain
+            if akun is not user and akun.username.lower() == username_baru.lower():  # Abaikan akun sendiri, cek duplikasi akun lain
+                messagebox.showwarning("Username Terpakai", "Username sudah digunakan akun lain, gunakan username lain.")  # Peringatan duplikat
+                return  # Hentikan penyimpanan
+
+        username_lama = user.username  # Menyimpan username lama untuk sinkronisasi riwayat tiket
+        user.nama_lengkap = nama_baru  # Memperbarui atribut nama_lengkap pada objek UserAkun
+        user.username = username_baru  # Memperbarui atribut username pada objek UserAkun
+        user.no_hp = hp_baru  # Memperbarui atribut no_hp pada objek UserAkun
+        if pass_baru:  # [DITAMBAHKAN] Jika kata sandi baru valid dan diisi
+            user.password = pass_baru  # [DITAMBAHKAN] Memperbarui atribut password pada objek UserAkun
+
+        if username_lama != username_baru:  # Jika username berubah, perbarui juga kepemilikan tiket di Stack riwayat
+            for tiket in self.controller.stack_tiket_saya.get_all_terbaru():  # Iterasi tiket di Stack
+                if tiket.pemesan_username == username_lama:  # Jika tiket tercatat atas username lama
+                    tiket.pemesan_username = username_baru  # Perbarui ke username baru
+
+        self.controller.simpan_semua_akun()  # Menyimpan seluruh perubahan akun (termasuk password baru) ke file akun_users.json
+        pesan_sukses = (  # [DITAMBAHKAN] Menyesuaikan pesan konfirmasi apakah password ikut diubah atau tidak
+            "Profil dan kata sandi baru berhasil disimpan!" if pass_baru else "Perubahan profil akun berhasil disimpan!"  # [DITAMBAHKAN] Teks konfirmasi
+        )  # [DITAMBAHKAN] Menutup pesan_sukses
+        messagebox.showinfo("Profil Diperbarui", pesan_sukses)  # Menampilkan dialog konfirmasi berhasil
+        self.on_show()  # Kembali ke tampilan Profil Akun Aktif dan perbarui nama di navbar bawah
 
     def _bangun_form_login_daftar(self):  # Membangun tab formulir Login dan Pendaftaran Akun Baru
         card = RoundedCard(  # Kartu putih pembungkus tab Login & Daftar
